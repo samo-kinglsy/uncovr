@@ -1,5 +1,5 @@
 import { getOwnedCards } from '@/lib/cards';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 export type VerifiedCardBenefit = {
   cardId: string;
@@ -132,7 +132,7 @@ export async function getBenefitsWallet(userId: string): Promise<BenefitsWalletD
     return { benefits: [], ownedCardCount: 0 };
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('card_features')
     .select(featureSelection)
     .eq('verification_status', 'VERIFIED')

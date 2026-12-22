@@ -1,3 +1,4 @@
+import { isPilot } from '@/lib/pilot/mode';
 import { Stack } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
@@ -15,9 +16,20 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
+      {isPilot ? (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="(main)" />
+          <Stack.Protected guard={false}>
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(onboarding)" />
+          </Stack.Protected>
+        </Stack>
+      ) : (
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      )}
       <StatusBar style="dark" />
     </ThemeProvider>
   );

@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 export type CardUuid = string;
 
@@ -49,7 +49,7 @@ const cardSelection = `
 `;
 
 export async function getCardCatalogue(): Promise<CardCatalogItem[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('cards')
     .select(cardSelection)
     .eq('country_code', 'CA')
@@ -63,7 +63,7 @@ export async function getCardCatalogue(): Promise<CardCatalogItem[]> {
 }
 
 export async function getOwnedCards(userId: string): Promise<CardCatalogItem[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('user_cards')
     .select(`
       card:cards!user_cards_card_id_fkey (
@@ -81,13 +81,13 @@ export async function getOwnedCards(userId: string): Promise<CardCatalogItem[]> 
 }
 
 export async function addOwnedCard(userId: string, cardId: CardUuid) {
-  const { error } = await supabase.from('user_cards').insert({ card_id: cardId, user_id: userId });
+  const { error } = await getSupabase().from('user_cards').insert({ card_id: cardId, user_id: userId });
 
   if (error) throw error;
 }
 
 export async function removeOwnedCard(userId: string, cardId: CardUuid) {
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from('user_cards')
     .delete()
     .eq('user_id', userId)
@@ -105,7 +105,7 @@ export async function saveOwnedCardIds(userId: string, selectedCardIds: CardUuid
   const cardIdsToRemove = existingCardIds.filter((cardId) => !selectedCardIdSet.has(cardId));
 
   if (cardIdsToAdd.length > 0) {
-    const { error } = await supabase
+    const { error } = await getSupabase()
       .from('user_cards')
       .insert(cardIdsToAdd.map((cardId) => ({ card_id: cardId, user_id: userId })));
 
@@ -113,7 +113,7 @@ export async function saveOwnedCardIds(userId: string, selectedCardIds: CardUuid
   }
 
   if (cardIdsToRemove.length > 0) {
-    const { error } = await supabase
+    const { error } = await getSupabase()
       .from('user_cards')
       .delete()
       .eq('user_id', userId)

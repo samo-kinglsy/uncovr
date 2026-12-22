@@ -1,3 +1,6 @@
+import { isPilot } from '@/lib/pilot/mode';
+import { CardArt } from '@/components/card-art';
+import { PilotAsk } from '@/components/pilot/screens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -48,6 +51,10 @@ const popularQuestions = [
 ];
 
 export default function AskUncovrScreen() {
+  return isPilot ? <PilotAsk /> : <AccountAskUncovrScreen />;
+}
+
+function AccountAskUncovrScreen() {
   const router = useRouter();
   const { session, signOut } = useAuth();
   const [draftQuestion, setDraftQuestion] = useState('');
@@ -627,9 +634,11 @@ function FeatureResultCard({ feature, showStatus }: {
   return (
     <View style={styles.featureCard}>
       <View style={styles.featureHeader}>
+        <CardArt slug={feature.card.slug} width={65}>
         <View style={styles.paymentCard}>
           <Text style={styles.paymentCardText}>{feature.card.issuerSlug.slice(0, 3).toUpperCase()}</Text>
         </View>
+        </CardArt>
         <View style={styles.featureHeaderCopy}>
           <Text style={styles.cardName}>{feature.card.name}</Text>
           <Text style={styles.featureName}>{display.name}</Text>

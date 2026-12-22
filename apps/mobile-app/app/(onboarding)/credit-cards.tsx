@@ -1,3 +1,4 @@
+import { CardArt } from '@/components/card-art';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -306,13 +307,15 @@ function CardThumbnail({ card }: { card: CardCatalogItem }) {
   const networkLabel = [card.network, card.networkTier].filter(Boolean).join(' ').toUpperCase();
 
   return (
-    <View style={[styles.thumbnail, { backgroundColor: artwork.backgroundColor }]}>
-      <View style={[styles.thumbnailAccent, { backgroundColor: artwork.accentColor }]} />
-      <Text style={styles.thumbnailIssuer}>{card.issuerName.split(' ')[0].toUpperCase()}</Text>
-      <Text numberOfLines={1} style={styles.thumbnailLabel}>
-        {networkLabel}
-      </Text>
-    </View>
+    <CardArt slug={card.slug} width={78}>
+      <View style={[styles.thumbnail, { backgroundColor: artwork.backgroundColor }]}>
+        <View style={[styles.thumbnailAccent, { backgroundColor: artwork.accentColor }]} />
+        <Text style={styles.thumbnailIssuer}>{card.issuerName.split(' ')[0].toUpperCase()}</Text>
+        <Text numberOfLines={1} style={styles.thumbnailLabel}>
+          {networkLabel}
+        </Text>
+      </View>
+    </CardArt>
   );
 }
 

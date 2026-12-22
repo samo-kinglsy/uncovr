@@ -1,5 +1,5 @@
 import { getOwnedCards } from '@/lib/cards';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 import type {
   AskCardFeature,
@@ -333,7 +333,7 @@ export async function getAskFeatureData({
     return { features: [], ownedCards: [], requestedFeatureTypeCodes };
   }
 
-  let query = supabase
+  let query = getSupabase()
     .from('card_features')
     .select(featureSelection)
     .eq('verification_status', 'VERIFIED')

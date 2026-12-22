@@ -1,3 +1,6 @@
+import { isPilot } from '@/lib/pilot/mode';
+import { CardArt } from '@/components/card-art';
+import { PilotCards } from '@/components/pilot/screens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -18,7 +21,6 @@ type WalletCard = CardCatalogItem & {
   accentColor: string;
   backgroundColor: string;
   bank: string;
-  benefitCount: number;
   displayNetwork: string;
 };
 
@@ -34,14 +36,13 @@ const issuerPresentation: Record<
   cibc: { accentColor: '#B76280', backgroundColor: '#5B1A32', bank: 'CIBC' },
 };
 
-const mockBenefitCounts: Record<string, number> = {
-  'rbc-avion-visa-infinite': 6,
-  'td-aeroplan-visa-infinite': 5,
-  'amex-cobalt': 4,
-  'scotiabank-passport-visa-infinite': 6,
-};
+
 
 export default function MyCardsScreen() {
+  return isPilot ? <PilotCards /> : <AccountMyCardsScreen />;
+}
+
+function AccountMyCardsScreen() {
   const { session } = useAuth();
   const [cards, setCards] = useState<WalletCard[]>([]);
   const [ownedCards, setOwnedCards] = useState<WalletCard[]>([]);
@@ -283,12 +284,7 @@ function OwnedCardRow({
       {expanded && (
         <View style={styles.cardDetails}>
           <View style={styles.managementRow}>
-            <View style={styles.benefitMetric}>
-              <Text numberOfLines={1} style={styles.detailLabel}>
-                Benefits uncovered
-              </Text>
-              <Text style={styles.detailValue}>{card.benefitCount}</Text>
-            </View>
+            <Text style={styles.detailValue}>{card.displayNetwork}</Text>
             {!removalPending && (
               <Pressable
                 accessibilityLabel={`Remove ${card.name}`}
@@ -357,13 +353,15 @@ function AvailableCardRow({
 
 function CardThumbnail({ card }: { card: WalletCard }) {
   return (
-    <View style={[styles.thumbnail, { backgroundColor: card.backgroundColor }]}>
-      <View style={[styles.thumbnailAccent, { backgroundColor: card.accentColor }]} />
-      <Text style={styles.thumbnailBank}>{card.bank}</Text>
-      <Text numberOfLines={1} style={styles.thumbnailNetwork}>
-        {card.displayNetwork}
-      </Text>
-    </View>
+    <CardArt slug={card.slug} width={82}>
+      <View style={[styles.thumbnail, { backgroundColor: card.backgroundColor }]}>
+        <View style={[styles.thumbnailAccent, { backgroundColor: card.accentColor }]} />
+        <Text style={styles.thumbnailBank}>{card.bank}</Text>
+        <Text numberOfLines={1} style={styles.thumbnailNetwork}>
+          {card.displayNetwork}
+        </Text>
+      </View>
+    </CardArt>
   );
 }
 
@@ -377,7 +375,6 @@ function toWalletCard(card: CardCatalogItem): WalletCard {
   return {
     ...card,
     ...presentation,
-    benefitCount: mockBenefitCounts[card.slug] ?? 0,
     displayNetwork: [card.network, card.networkTier].filter(Boolean).join(' '),
   };
 }
@@ -527,18 +524,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  benefitMetric: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexShrink: 1,
-    gap: spacing.sm,
-  },
-  detailLabel: {
-    color: colors.secondaryBlack,
-    fontSize: typography.sizes.caption,
-    lineHeight: typography.lineHeights.caption,
-    opacity: 0.7,
   },
   detailValue: {
     color: colors.primaryBlack,

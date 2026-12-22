@@ -3,7 +3,7 @@ import { createContext, type PropsWithChildren, useContext, useEffect, useRef, u
 import { AppState, Platform } from 'react-native';
 
 import { getOrCreateOnboardingProfile } from '@/lib/onboarding';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 
 type AuthResult = {
   error: string | null;
@@ -57,7 +57,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let isMounted = true;
 
-    supabase.auth
+    getSupabase().auth
       .getSession()
       .then(({ data }) => {
         if (!isMounted) return;
@@ -68,7 +68,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         if (isMounted) setIsLoading(false);
       });
 
-    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    const { data } = getSupabase().auth.onAuthStateChange((event, nextSession) => {
       if (!isMounted) return;
 
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
@@ -83,14 +83,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
         ? null
         : AppState.addEventListener('change', (state) => {
             if (state === 'active') {
-              supabase.auth.startAutoRefresh();
+              getSupabase().auth.startAutoRefresh();
             } else {
-              supabase.auth.stopAutoRefresh();
+              getSupabase().auth.stopAutoRefresh();
             }
           });
 
     if (Platform.OS !== 'web' && AppState.currentState === 'active') {
-      supabase.auth.startAutoRefresh();
+      getSupabase().auth.startAutoRefresh();
     }
 
     return () => {
@@ -99,14 +99,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
       appStateSubscription?.remove();
 
       if (Platform.OS !== 'web') {
-        supabase.auth.stopAutoRefresh();
+        getSupabase().auth.stopAutoRefresh();
       }
     };
   }, []);
 
   async function createAccount(email: string, password: string): Promise<AuthResult> {
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await getSupabase().auth.signUp({ email, password });
 
       if (error) return { error: error.message };
 
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   async function signIn(email: string, password: string): Promise<AuthResult> {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await getSupabase().auth.signInWithPassword({ email, password });
 
       if (error) return { error: error.message };
 
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   async function signOut(): Promise<AuthResult> {
     try {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await getSupabase().auth.signOut();
 
       if (error) return { error: error.message };
 
