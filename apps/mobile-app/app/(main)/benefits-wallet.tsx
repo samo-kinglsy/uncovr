@@ -1,3 +1,6 @@
+import { isPilot } from '@/lib/pilot/mode';
+import { CardArt } from '@/components/card-art';
+import { PilotBenefits } from '@/components/pilot/screens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { type ComponentProps, useCallback, useMemo, useState } from 'react';
@@ -27,6 +30,10 @@ const categoryIcons: Record<string, IconName> = {
 };
 
 export default function BenefitsWalletScreen() {
+  return isPilot ? <PilotBenefits /> : <AccountBenefitsWalletScreen />;
+}
+
+function AccountBenefitsWalletScreen() {
   const { session } = useAuth();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [wallet, setWallet] = useState<BenefitsWalletData | null>(null);
@@ -144,7 +151,7 @@ function BenefitRow({ benefit, expanded, last, onPress }: {
       style={({ pressed }) => [styles.benefitRow, pressed && styles.rowPressed]}>
       <View style={styles.benefitCopy}>
         <Text style={styles.benefitName}>{benefit.displayName}</Text>
-        <View style={styles.attribution}><Ionicons color={colors.gold} name="card-outline" size={14} />
+        <View style={styles.attribution}><CardArt slug={benefit.cardSlug} width={42}><Ionicons color={colors.gold} name="card-outline" size={14} /></CardArt>
           <Text style={styles.attributionText}>{benefit.cardName}</Text></View>
       </View>
       <Ionicons color={colors.primaryBlack} name={expanded ? 'chevron-up' : 'chevron-down'} size={18} />

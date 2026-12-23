@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import { type CardUuid, saveOwnedCardIds } from '@/lib/cards';
 
 export type OnboardingProfile = {
@@ -9,13 +9,13 @@ export type OnboardingProfile = {
 export async function getOrCreateOnboardingProfile(
   userId: string
 ): Promise<OnboardingProfile> {
-  const { error: createError } = await supabase
+  const { error: createError } = await getSupabase()
     .from('profiles')
     .upsert({ id: userId }, { ignoreDuplicates: true, onConflict: 'id' });
 
   if (createError) throw createError;
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from('profiles')
     .select('province_territory, onboarding_completed')
     .eq('id', userId)
@@ -30,7 +30,7 @@ export async function getOrCreateOnboardingProfile(
 }
 
 export async function saveProvinceTerritory(userId: string, provinceTerritory: string) {
-  const { error } = await supabase.from('profiles').upsert(
+  const { error } = await getSupabase().from('profiles').upsert(
     {
       id: userId,
       province_territory: provinceTerritory,
@@ -55,7 +55,7 @@ export async function completeOnboarding(userId: string, selectedCardIds: CardUu
 
   await saveOwnedCardIds(userId, selectedCardIds);
 
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from('profiles')
     .update({ onboarding_completed: true, updated_at: new Date().toISOString() })
     .eq('id', userId);
